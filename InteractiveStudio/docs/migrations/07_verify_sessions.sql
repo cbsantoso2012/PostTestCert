@@ -1,0 +1,5 @@
+-- Read only. Expected: presenter RPC only authenticated; join/state RPCs both roles; helper neither.
+select p.proname,has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_exec,has_function_privilege('anon',p.oid,'EXECUTE') as anon_exec from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('ips_create_session','ips_session_control','ips_lookup_session','ips_join_session','ips_participant_state','ips_token_participant') order by p.proname;
+select c.relname,c.relrowsecurity,has_table_privilege('anon',c.oid,'SELECT') as anon_read,has_table_privilege('authenticated',c.oid,'SELECT') as auth_read from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('ips_sessions','ips_session_state','ips_session_participants','ips_participant_tokens','ips_quiz_keys');
+select tablename from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename in ('ips_sessions','ips_session_state','ips_session_participants');
+select indexname,indexdef from pg_indexes where schemaname='public' and indexname='ips_active_pin_uq';

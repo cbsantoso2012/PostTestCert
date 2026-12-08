@@ -1,39 +1,26 @@
-# Interactive Studio V1 — Paket 1 (Foundation)
+# Interactive Studio V1.0 — Full Release
 
-Fondasi aplikasi terpisah dari PostTestCert: login presenter, dashboard dengan statistik nyata, skema database dan pembatasan akses. Polling/quiz/leaderboard masih roadmap, bukan fitur aktif. Case Method dan Team Battle ditunda.
+**Instalasi kumulatif** di repository `cbsantoso2012/PostTestCert`, folder `InteractiveStudio`. Aplikasi lama dan tabel lama tidak diubah.
 
-## 1. Pasang di GitHub
+## Instal sekali (upgrade dari Paket 1, 2, atau 3)
+1. Ekspor/cadangkan database Supabase terlebih dahulu dan hentikan sesi IPS yang sedang berjalan. Pilih project existing. Jalankan **`supabase/INSTALL_DATABASE.sql`** seluruhnya dalam satu query di SQL Editor. Jangan jalankan file migrasi per paket lagi. Jika muncul error, simpan pesan error lengkap; transaksi dirancang untuk rollback.
+2. Jalankan `supabase/VERIFY_DATABASE.sql` (read-only, opsional). Harapkan 18 tabel IPS, RLS aktif, anon tidak boleh SELECT/INSERT langsung. Bucket `ips-media` harus privat. Presenter yang sudah terdaftar tetap berlaku. Untuk instalasi baru, buat user melalui Authentication > Users atau gunakan akun yang sudah ada; daftarkan UUID lewat `02_register_presenter.sql` setelah mengganti email contoh. Jangan unggah password ke GitHub.
+3. Ekstrak ZIP. Upload folder `InteractiveStudio` beserta subfoldernya ke **root** PostTestCert, branch `main`. Timpa file yang namanya sama hanya di folder tersebut. Jangan hapus file lain. Folder harus memiliki `index.html`, bukan `InteractiveStudio/InteractiveStudio/index.html`.
+4. Tunggu GitHub Actions `pages build and deployment` sukses. Buka https://cbsantoso2012.github.io/PostTestCert/InteractiveStudio/ dan Ctrl+F5. Konfigurasi menggunakan `../js/config.js` existing; tidak menyimpan service role key, tidak perlu mengganti publishable key.
+5. Login dengan akun presenter yang sebelumnya sudah berhasil digunakan. Coba skenario pengujian di `docs/Testing_Checklist.md` sebelum menggunakan dengan kelas nyata.
 
-Ekstrak ZIP. Salin **folder InteractiveStudio** (beserta semua subfolder) ke root repository `cbsantoso2012/PostTestCert`, branch `main`, sejajar dengan `index.html` lama dan folder `js`. Jangan menimpa file existing. GitHub Desktop: clone repo, copy folder, commit dan push. Alternatif: Upload files pada GitHub web menggunakan folder/file yang mempertahankan struktur relatif. Jangan unggah ZIP sebagai satu file. Setelah Pages berhasil deploy, target `https://cbsantoso2012.github.io/PostTestCert/InteractiveStudio/`.
+## Alur penggunaan
+- Presentation Library > Presentasi baru > import PPTX/PDF atau susun slide. PPTX dirender dasar (teks, gambar, bentuk sederhana); ekspor PPT ke PDF untuk tampilan kompleks. Batas 200 slide dan file 25 MB; impor Excel 5 MB.
+- Editor: sisipkan polling/kuis/leaderboard, isi pertanyaan, pilihan, kunci, timer, poin, pembahasan. Polling mendukung dropdown, tunggal/jamak, bebas, word cloud, rating dan Ya/Tidak. Pilih tema/suara; save menghasilkan versi baru. Versi sesi sebelumnya tidak berubah.
+- Bank soal: pilih slide kuis > Simpan slide ke bank. Bank soal > Tambahkan atau Hapus. Import Excel: unduh template dari editor (`assets/Template_Import_Quiz.xlsx`), isi sheet Quiz dan impor. Contoh baris dapat diganti/dihapus; jenis single, multi, true_false, short. Single/multi menggunakan A–D, multi dipisah koma; true_false A=Benar, B=Salah; short memakai `|` untuk alternatif jawaban. Header tetap. Tidak mendukung formula.
+- Live Session: pilih presentasi dan versi, isi kelas, semester, tahun akademik, pertemuan. Klik Buat sesi. Proyektor dibuka melalui link presenter, autentikasi menggunakan browser presenter yang sama. Tampilkan QR/PIN, mahasiswa isi NIM dan nama. NIM + sesi unik. Reconnect melalui token browser; jangan ganti browser/perangkat selama sesi.
+- Mulai presentasi, navigasikan slide. Pada polling/kuis klik Buka jawaban; hitung mundur 3 detik, timer server berlaku. Pilih Tutup & tampilkan hasil (otomatis saat timer habis jika presenter terhubung). Tidak boleh navigasi/jeda ketika menerima jawaban. Jawaban bebas/word cloud pending hingga disetujui presenter. Grafik hasil diperbarui berkala. Untuk leaderboard klik tombol setelah hasil kuis atau sisipkan slide leaderboard. Peringkat berdasarkan poin permainan, jumlah benar lalu waktu respons; peringkat seri menggunakan dense rank. Skor akademik tanpa bonus kecepatan. Speed bonus maksimum 50% dari poin dasar; jawaban terlambat ditolak. Satu respons per slide per sesi; untuk mengulang gunakan sesi baru.
+- Audio: klik Aktifkan suara di proyektor atau presenter (pilih salah satu agar tidak berganda), atur volume. Peserta mute default, dapat mengaktifkan efek pribadi. Musik dan chime asli disintesis browser. Confetti, podium, grafik animasi dan prefers-reduced-motion.
+- Tutup sesi; buka Reports & Analytics untuk filter, hasil kuis, hasil polling, peserta, leaderboard, export Excel. Data versi dan respons tidak dihapus. Hasil nilai hanya kuis yang ditutup. Engagement adalah proporsi respons terhadap kesempatan, bukan ukuran konsentrasi.
 
-Konfigurasi dibaca dari `../js/config.js` yang sudah ada pada repo. Tidak ada service-role key atau password dalam paket. Hanya anon JWT atau publishable key yang diterima adapter. Auth storage key IPS berbeda dengan aplikasi lama; logout scope lokal. Kedua aplikasi memakai proyek dan layanan Auth yang sama, bukan isolasi infrastruktur penuh.
-
-## 2. Pasang skema Supabase existing
-
-1. Buka SQL Editor pada proyek yang sama dengan PostTestCert.
-2. Jalankan `supabase/00_preflight.sql`. Jika instalasi pertama dan hasil tidak kosong, hentikan dan periksa benturan nama sebelum melanjutkan. Backup data/config sesuai prosedur Anda.
-3. Jalankan `supabase/01_foundation.sql` seluruhnya. Transaksi membuat 16 tabel, constraint, indeks, RLS. Tidak menghapus data atau mengubah tabel lama. Untuk instalasi awal; jangan jalankan ulang setelah migrasi paket berikutnya karena paket tersebut akan membuka hak akses baru secara terkontrol.
-4. Di Authentication > Users, gunakan akun email/password yang sudah tersedia atau buat akun presenter baru dan konfirmasikan. Jangan menaruh password di repository. Login mahasiswa tidak menggunakan akun ini.
-5. Buka `supabase/02_register_presenter.sql`, ganti email contoh dengan email akun presenter yang tepat, jalankan di SQL Editor. Hanya admin SQL dapat mengizinkan presenter. Jangan memberikan akses kepada semua akun.
-6. Jalankan `supabase/03_verify_foundation.sql`: 16 tabel, RLS true, anon_read false, authenticated_read true, authenticated_write false, minimal satu presenter. Hasil ini memeriksa konfigurasi dasar, bukan audit keamanan menyeluruh.
-
-Paket 1 sengaja tidak membuat bucket storage, mengaktifkan Realtime, membuka akses mahasiswa, atau mengizinkan penulisan data aplikasi dari browser. Fitur tersebut ditambahkan ketika diperlukan pada P2/P3 dan P4/P5. Tidak ada perubahan pengaturan proyek Auth/Realtime global. Tidak ada service-role di browser.
-
-## 3. Uji penerimaan setelah deploy
-
-- URL aplikasi lama tetap dapat dibuka.
-- Buka URL IPS; login salah ditolak, akun bukan presenter ditolak, akun presenter yang valid masuk dashboard.
-- Dashboard menampilkan 0 untuk tabel kosong, bukan angka contoh. Jika gagal, muncul pesan koneksi/instalasi.
-- Refresh mempertahankan sesi; logout menutup akses dashboard; buka langsung dashboard tanpa login harus diarahkan ke login.
-- Uji akun kedua: hanya data miliknya yang boleh dibaca (RLS); anonim tidak boleh membaca tabel IPS. SQL Editor menggunakan hak admin, jadi bukan pengganti uji dari klien.
-- Uji layar HP/desktop. Uji juga aplikasi lama setelah login/logout IPS.
-
-## 4. Arsitektur data
-
-Satu presentation -> beberapa version -> slides/options/keys. Satu versi bisa dipakai beberapa sessions. Sesi memiliki class_name, tahun akademik, semester, pertemuan, PIN 6 digit; PIN aktif unik. Satu session participant menyimpan NIM (teks, trim+uppercase) dan nama; tidak ada master mahasiswa, institusi atau master kelas. Unik (session_id,nim). Jawaban dibatasi satu per participant/slide/session; kunci jawaban terpisah. Composite foreign keys memastikan peserta dan slide berada di sesi/versi/owner yang benar. Skor akademik dan poin permainan dipisahkan. Leaderboard akan dihitung dari jawaban sah, bukan tabel peringkat yang mudah tidak konsisten.
-
-Paket mendatang wajib menjaga versi yang telah dipublikasikan tetap immutable, membuat PIN secara server-side dengan retry atas collision, menerapkan token sesi/reconnect serta rate limiting, validasi waktu & skor di RPC, membatasi akses data pribadi, memoderasi teks bebas, dan mengaktifkan Realtime secara selektif. PIN/NIM bukan autentikasi identitas formal; kuis berisiko tinggi memerlukan verifikasi tambahan. Semua file/tabel baru memakai namespace IPS; kapasitas proyek Supabase tetap dipakai bersama.
-
-## 5. Roadmap
-
-P2 library, editor, import PPTX/PDF, bucket privat; P3 session, QR/PIN, peserta dan Realtime; P4 polling; P5 quiz; P6 leaderboard/visual/audio; P7 laporan; P8 QC. PPTX kompleks mungkin membutuhkan konversi eksternal; PDF menjadi alternatif. Tidak ada fitur V2 dalam paket ini.
+## Keamanan dan batasan
+- RLS owner-only, registrasi presenter via allowlist, kunci terpisah, token peserta acak yang di-hash, RPC validasi sesi/waktu/skor. PIN 6 digit adalah kode akses, bukan bukti identitas. NIM+nama belum verifikasi identitas; jangan gunakan sebagai penilaian berisiko tinggi tanpa pemeriksaan. Pembatasan laju/perlindungan abuse jaringan belum teruji, sehingga gunakan sesi terbatas dan tutup setelah selesai. Jangan sebarkan laporan NIM.
+- Realtime untuk presenter/proyektor dan fallback 2,5 detik; peserta sinkronisasi melalui RPC setiap 3 detik. Batas kode 500 peserta/sesi bukan jaminan performa Supabase; uji kapasitas paket yang dimiliki. Materi/gambar kuis ditampilkan pada proyektor; perangkat peserta melihat pertanyaan dan pilihan teks.
+- GitHub Pages hosting statis, CDN Supabase JS/JSZip/QRCode/PDF.js perlu koneksi internet. Render PPTX tidak menjamin fidelity, animasi asli, SmartArt dan font kompleks tidak didukung. Browser harus mengizinkan Web Audio dan penyimpanan lokal.
+- Case Method, Team Battle, Q&A, Spinner Wheel dan AI generator tidak masuk V1.
+- **Status:** kode telah dibuat dan pemeriksaan statis dilakukan; SQL, RLS, performa, dan alur produksi wajib diuji langsung setelah instalasi. Tidak ada akses tulis GitHub maupun akses SQL administratif dalam sesi pengerjaan ini.

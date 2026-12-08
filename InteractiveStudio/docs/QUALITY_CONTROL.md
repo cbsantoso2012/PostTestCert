@@ -1,0 +1,5 @@
+# Quality control — V1.0
+
+**Passed locally:** Node syntax checks for all 8 JavaScript files; 18 unique IPS table definitions; one cumulative transaction; local HTML asset/link and duplicate-ID checks; JavaScript RPC name references present in installer; Excel template ZIP and XML integrity; browser DOM test of polling bars and podium; browser mock tests of presenter open/results/leaderboard and participant join/submit/feedback/rank. Browser mock uses simulated RPC responses, not an actual PostgreSQL database. PDF documentation rendered and checked for layout.
+
+**Not verified:** production SQL execution, real authentication, Storage upload, Supabase RLS and Realtime cross-device integration, PDF/PPTX on all document types, real audio device playback, capacity/load, and end-to-end Excel import/export with deployed CDN. SQL function names were compared statically, not executed. Deploy to the actual project and use the acceptance checklist. A publishable key cannot run administrative SQL. GitHub connection previously reported no push permission. There has been no deployment or database mutation during this build.
